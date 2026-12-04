@@ -8,6 +8,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 
 	"cashflow-manager/internal/database"
@@ -43,6 +44,7 @@ func main() {
 
 	router := chi.NewRouter()
 	router.Use(
+		localDevelopmentCORS,
 		middleware.RequestLogger,
 		middleware.Recoverer,
 		middleware.ValidateJSON,
@@ -52,9 +54,44 @@ func main() {
 	lancamentoHandler.Registrar(router)
 	relatorioHandler.Registrar(router)
 
+	// O ponto de entrada fica na raiz do projeto; assets e páginas ficam em web/.
+	webDir := os.Getenv("WEB_DIR")
+	if webDir == "" {
+		webDir = "web"
+	}
+	router.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "index.html")
+	})
+	router.Handle("/web/*", http.StripPrefix("/web", http.FileServer(http.Dir(webDir))))
+	router.Handle("/*", http.FileServer(http.Dir(webDir)))
+
 	addr := os.Getenv("HTTP_ADDR")
 	if addr == "" {
 		addr = ":8080"
 	}
 	log.Fatal(http.ListenAndServe(addr, router))
+}
+
+func localDevelopmentCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if origin != "" {
+			parsed, err := url.Parse(origin)
+			host := ""
+			if err == nil {
+				host = parsed.Hostname()
+			}
+			if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+				w.Header().Set("Access-Control-Allow-Origin", origin)
+				w.Header().Add("Vary", "Origin")
+				w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Headers", "Accept, Content-Type")
+			}
+		}
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }

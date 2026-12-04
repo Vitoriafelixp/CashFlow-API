@@ -1,0 +1,117 @@
+<section id="view-painel" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold text-slate-900">Painel</h1>
+
+        <!-- Filtro de Período -->
+        <div class="inline-flex rounded-lg bg-white p-1 shadow-sm border border-slate-200">
+          <button onclick="setPeriodo(7)" id="btn-7" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white">7 dias</button>
+          <button onclick="setPeriodo(15)" id="btn-15" class="px-3.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">15 dias</button>
+          <button onclick="setPeriodo(30)" id="btn-30" class="px-3.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">30 dias</button>
+          <button onclick="setPeriodo(60)" id="btn-60" class="px-3.5 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">60 dias</button>
+        </div>
+
+        <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+          + Novo lançamento
+        </button>
+      </div>
+
+      <!-- Alerta de Contas Vencidas -->
+      <div id="banner-vencidos" class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-lg flex items-center justify-between text-sm">
+        <div class="flex items-center gap-2 font-medium">
+          <span>▲</span>
+          <span id="banner-vencidos-texto">0 contas vencidas e ainda não quitadas</span>
+        </div>
+        <button onclick="navigate('vencidos')" class="text-amber-900 font-semibold underline hover:text-amber-700">Ver vencidos</button>
+      </div>
+
+      <!-- 4 Cards de Resumo -->
+      <div class="summary-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">▲ A receber</p>
+          <p id="card-receber" class="text-2xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">próximos <span class="lbl-dias">7</span> dias</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">▼ A pagar</p>
+          <p id="card-pagar" class="text-2xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">próximos <span class="lbl-dias">7</span> dias</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Saldo líquido</p>
+          <p id="card-saldo" class="text-2xl font-bold text-emerald-600 mt-2">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">inclui receitas previstas</p>
+        </div>
+
+        <div id="card-faturamento-box" class="bg-white p-5 rounded-xl border-2 border-emerald-600 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Faturamento esperado</p>
+          <p id="card-faturamento" class="text-2xl font-bold text-slate-900 mt-2">R$ 0,00</p>
+          <p id="card-faturamento-legenda" class="text-xs text-slate-500 mt-1">Você precisa faturar este valor.</p>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
+      <div class="charts-grid grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-800 mb-4">Fluxo de caixa por semana</h2>
+          <div class="h-64">
+            <canvas id="chartFluxo"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-800 mb-4">Despesas por categoria</h2>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartCategorias"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listas Rápidas -->
+      <div class="quick-grid grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Próximos Vencimentos (A Pagar) -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-800">Contas a pagar — próximos vencimentos</h2>
+            <button onclick="navigate('lancamentos')" class="text-xs font-semibold text-blue-600 hover:underline">Ver todas</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-100">
+                <tr>
+                  <th class="pb-2 font-semibold">DESCRIÇÃO</th>
+                  <th class="pb-2 font-semibold">VENCIMENTO</th>
+                  <th class="pb-2 font-semibold">VALOR</th>
+                  <th class="pb-2 font-semibold">STATUS</th>
+                  <th class="pb-2 text-right font-semibold">AÇÃO</th>
+                </tr>
+              </thead>
+              <tbody id="painel-lista-pagar" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Próximas Entradas (A Receber) -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-slate-800">Contas a receber — próximas entradas</h2>
+            <button onclick="navigate('lancamentos')" class="text-xs font-semibold text-blue-600 hover:underline">Ver todas</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-100">
+                <tr>
+                  <th class="pb-2 font-semibold">DESCRIÇÃO</th>
+                  <th class="pb-2 font-semibold">DATA PREVISTA</th>
+                  <th class="pb-2 font-semibold">VALOR</th>
+                  <th class="pb-2 font-semibold">SITUAÇÃO</th>
+                  <th class="pb-2 text-right font-semibold">AÇÃO</th>
+                </tr>
+              </thead>
+              <tbody id="painel-lista-receber" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
