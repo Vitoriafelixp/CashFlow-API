@@ -99,14 +99,14 @@
     renderCharts();
   }
   function tableQuick(list, receive) {
-    return list.length ? list.map(e => `<tr><td class="py-2.5 font-medium text-slate-800">${escapeHTML(e.description)}</td><td class="py-2.5 text-slate-500">${dateBR(dueDate(e))}</td><td class="py-2.5 font-semibold">${money(e.amount)}</td><td class="py-2.5">${receive ? (e.confirmed ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">Confirmado</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700">Previsto</span>') : badge(state(e))}</td><td class="py-2.5 text-right"><button class="quick-action" disabled aria-label="Baixa indispon?vel na API" title="A API atual n?o oferece baixa de pagamentos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></td></tr>`).join('') : `<tr><td colspan="5" class="py-4 text-center text-slate-400">Nenhum lançamento.</td></tr>`;
+    return list.length ? list.map(e => `<tr><td class="py-2.5 font-medium text-slate-800">${escapeHTML(e.description)}</td><td class="py-2.5 text-slate-500">${dateBR(dueDate(e))}</td><td class="py-2.5 font-semibold">${money(e.amount)}</td><td class="py-2.5">${receive ? (e.confirmed ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">Confirmado</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700">Previsto</span>') : badge(state(e))}</td><td class="py-2.5 text-right"><button class="quick-action" onclick="marcarLancamentoComoPago(${e.id})" aria-label="${receive ? 'Marcar como recebido' : 'Marcar como pago'}" title="${receive ? 'Marcar como recebido' : 'Marcar como pago'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button></td></tr>`).join('') : `<tr><td colspan="5" class="py-4 text-center text-slate-400">Nenhum lançamento.</td></tr>`;
   }
   function renderCharts() {
     if (typeof Chart === 'undefined') return;
     charts.forEach(c => c.destroy()); charts = [];
     const income = [0, 0, 0, 0], expense = [0, 0, 0, 0], expenses = {};
     entries.forEach(e => {
-      if (!dueDate(e)) return;
+      if (e.status !== 'pending' || !dueDate(e)) return;
       const d = new Date(`${dueDate(e)}T00:00:00`); const week = Math.min(3, Math.floor(Math.max(0, d - new Date()) / (7 * 86400000)));
       if (e.type === 'receivable') income[week] += Number(e.amount);
       else { expense[week] += Number(e.amount); expenses[e.category || 'Outros'] = (expenses[e.category || 'Outros'] || 0) + Number(e.amount); }
@@ -127,7 +127,7 @@
     document.getElementById('contador-lancamentos').textContent = `Mostrando ${start}–${end} de ${filtered.length} lançamentos`;
     document.getElementById('pagina-anterior').disabled = entryPage <= 1;
     document.getElementById('pagina-proxima').disabled = entryPage >= totalPages;
-    document.getElementById('tabela-lancamentos').innerHTML = visible.map(e => `<tr class="hover:bg-slate-50/70"><td class="px-5 py-3.5 font-medium text-slate-900">${escapeHTML(e.description)}</td><td class="px-5 py-3.5 text-slate-600">${escapeHTML(e.category)}</td><td class="px-5 py-3.5 font-medium ${e.type === 'payable' ? 'text-red-600' : 'text-emerald-600'}">${e.type === 'payable' ? '▼ A pagar' : '▲ A receber'}</td><td class="px-5 py-3.5 text-slate-600">${dateBR(dueDate(e))}</td><td class="px-5 py-3.5 font-semibold">${money(e.amount)}</td><td class="px-5 py-3.5">${badge(state(e))}</td><td class="px-5 py-3.5 text-right space-x-2 text-xs font-semibold" title="A API atual não oferece essas operações"><button disabled class="text-blue-600 disabled:cursor-not-allowed">${state(e) === 'pago' ? 'Estornar' : (e.type === 'payable' ? 'Pagar' : 'Receber')}</button><button disabled class="text-slate-600 disabled:cursor-not-allowed">Editar</button><button disabled class="text-red-700 cursor-not-allowed">Excluir</button></td></tr>`).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Nenhum lançamento encontrado.</td></tr>';
+    document.getElementById('tabela-lancamentos').innerHTML = visible.map(e => `<tr class="hover:bg-slate-50/70"><td class="px-5 py-3.5 font-medium text-slate-900">${escapeHTML(e.description)}</td><td class="px-5 py-3.5 text-slate-600">${escapeHTML(e.category)}</td><td class="px-5 py-3.5 font-medium ${e.type === 'payable' ? 'text-red-600' : 'text-emerald-600'}">${e.type === 'payable' ? '▼ A pagar' : '▲ A receber'}</td><td class="px-5 py-3.5 text-slate-600">${dateBR(dueDate(e))}</td><td class="px-5 py-3.5 font-semibold">${money(e.amount)}</td><td class="px-5 py-3.5">${badge(state(e))}</td><td class="px-5 py-3.5 text-right text-xs font-semibold">${e.status === 'pending' ? `<button onclick="marcarLancamentoComoPago(${e.id})" class="text-blue-600 hover:text-blue-800">${e.type === 'payable' ? 'Marcar como pago' : 'Marcar como recebido'}</button>` : `<span class="text-slate-400">${e.type === 'payable' ? 'Pago' : 'Recebido'}</span>`}</td></tr>`).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Nenhum lançamento encontrado.</td></tr>';
   }
   async function renderOverdue() {
     try { overdueEntries = await CashFlowAPI.overdue(); } catch (error) { overdueEntries = []; toast(error.message, true); }
@@ -140,10 +140,17 @@
     document.getElementById('vencidos-count-text').textContent = `${list.length} conta(s) vencida(s) e ainda não quitada(s)`;
     document.getElementById('total-pagar-vencidas').textContent = money(list.filter(e => e.type === 'payable').reduce((s, e) => s + Number(e.amount), 0));
     document.getElementById('total-receber-vencidas').textContent = money(list.filter(e => e.type === 'receivable').reduce((sum, e) => sum + Number(e.amount), 0));
-    document.getElementById('tabela-vencidos').innerHTML = list.map(e => `<tr><td class="px-5 py-3.5 font-medium">${escapeHTML(e.description)}</td><td class="px-5 py-3.5">${escapeHTML(e.category)}</td><td class="px-5 py-3.5 ${e.type === 'payable' ? 'text-red-600' : 'text-emerald-600'}">${e.type === 'payable' ? '▼ A pagar' : '▲ A receber'}</td><td class="px-5 py-3.5">${dateBR(dueDate(e))}</td><td class="px-5 py-3.5 font-semibold">${money(e.amount)}</td><td class="px-5 py-3.5">${badge('vencido')}</td><td class="px-5 py-3.5 text-right"><button disabled class="text-blue-600 font-medium cursor-not-allowed" title="A API atual não oferece baixa de pagamentos">${e.type === 'payable' ? 'Marcar como pago' : 'Marcar como recebido'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Nenhuma conta vencida retornada pela API.</td></tr>';
+    document.getElementById('tabela-vencidos').innerHTML = list.map(e => `<tr><td class="px-5 py-3.5 font-medium">${escapeHTML(e.description)}</td><td class="px-5 py-3.5">${escapeHTML(e.category)}</td><td class="px-5 py-3.5 ${e.type === 'payable' ? 'text-red-600' : 'text-emerald-600'}">${e.type === 'payable' ? '▼ A pagar' : '▲ A receber'}</td><td class="px-5 py-3.5">${dateBR(dueDate(e))}</td><td class="px-5 py-3.5 font-semibold">${money(e.amount)}</td><td class="px-5 py-3.5">${badge('vencido')}</td><td class="px-5 py-3.5 text-right"><button onclick="marcarLancamentoComoPago(${e.id})" class="text-blue-600 font-medium hover:text-blue-800">${e.type === 'payable' ? 'Marcar como pago' : 'Marcar como recebido'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Nenhuma conta vencida retornada pela API.</td></tr>';
   }
   async function loadSettings() {
     const result = await CashFlowAPI.getBudget(); document.getElementById('input-orcamento').value = result.orcamento_reposicao;
+  }
+  async function marcarLancamentoComoPago(id) {
+    try {
+      const lancamento = await CashFlowAPI.markEntryPaid(id);
+      toast(lancamento.type === 'payable' ? 'Despesa marcada como paga.' : 'Recebimento marcado como recebido.');
+      await navigate(location.hash.slice(2) || 'painel');
+    } catch (error) { toast(error.message, true); }
   }
   async function saveSettings() {
     const value = Number(document.getElementById('input-orcamento').value);
@@ -198,5 +205,6 @@
   window.cancelarLancamento = closeModal;
   window.limparFiltros = () => { ['filtro-tipo', 'filtro-status'].forEach(id => document.getElementById(id).value = 'todos'); ['filtro-de', 'filtro-ate'].forEach(id => document.getElementById(id).value = ''); entryPage = 1; renderEntries(); };
   window.salvarConfiguracoes = saveSettings;
+  window.marcarLancamentoComoPago = marcarLancamentoComoPago;
   navigate(location.hash.slice(2) || 'painel');
 })();

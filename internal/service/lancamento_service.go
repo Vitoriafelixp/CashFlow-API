@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -11,6 +12,8 @@ import (
 )
 
 var ErrInvalidLancamento = errors.New("lancamento invalido")
+var ErrLancamentoNaoEncontrado = errors.New("lancamento nao encontrado")
+var ErrLancamentoJaBaixado = errors.New("lancamento ja foi baixado")
 
 type LancamentoService struct {
 	repository *repository.LancamentoRepository
@@ -61,4 +64,31 @@ func (s *LancamentoService) Listar(ctx context.Context) ([]model.Entry, error) {
 	}
 
 	return s.repository.Listar(ctx, repository.FiltroLancamento{})
+}
+
+func (s *LancamentoService) MarcarComoPago(ctx context.Context, id int) (model.Entry, error) {
+	if s == nil || s.repository == nil {
+		return model.Entry{}, fmt.Errorf("lancamento repository nao inicializado")
+	}
+
+	lancamento, err := s.repository.ObterPorID(ctx, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Entry{}, ErrLancamentoNaoEncontrado
+		}
+		return model.Entry{}, err
+	}
+	if lancamento.Status != "pending" {
+		return model.Entry{}, ErrLancamentoJaBaixado
+	}
+
+	baixado, err := s.repository.MarcarComoPago(ctx, id)
+	if err != nil {
+		return model.Entry{}, err
+	}
+	if !baixado {
+		return model.Entry{}, ErrLancamentoJaBaixado
+	}
+
+	return s.repository.ObterPorID(ctx, id)
 }
