@@ -22,6 +22,7 @@
   window.CashFlowAPI = {
     listEntries: () => request('/lancamentos'),
     createEntry: (entry) => request('/lancamentos', { method: 'POST', body: JSON.stringify(entry) }),
+    markEntryPaid: (id) => request(`/lancamentos/${encodeURIComponent(id)}/baixar`, { method: 'PATCH' }),
     overdue: () => request('/relatorios/vencidos'),
     balance: (days) => request(`/relatorios/saldo-liquido?dias=${encodeURIComponent(days)}`),
     expectedRevenue: (days) => request(`/relatorios/faturamento-esperado?dias=${encodeURIComponent(days)}`),

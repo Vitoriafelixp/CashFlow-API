@@ -92,7 +92,17 @@ func (s *RelatorioService) FaturamentoEsperado(ctx context.Context, dias int) (f
 		return 0, err
 	}
 
-	return despesas + orcamentoReposicao - confirmadas, nil
+	recebidas, err := s.somarPorFiltro(ctx, repository.FiltroLancamento{
+		Status:              "paid",
+		Tipo:                "receivable",
+		DataPagamentoInicio: &inicio,
+		DataPagamentoFim:    &fim,
+	})
+	if err != nil {
+		return 0, err
+	}
+
+	return despesas + orcamentoReposicao - confirmadas - recebidas, nil
 }
 
 func (s *RelatorioService) somarPorFiltro(ctx context.Context, filtro repository.FiltroLancamento) (float64, error) {

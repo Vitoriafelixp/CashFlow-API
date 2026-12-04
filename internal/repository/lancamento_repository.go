@@ -17,6 +17,8 @@ type FiltroLancamento struct {
 	DataVencimentoFim             *time.Time
 	DataPrevistaRecebimentoInicio *time.Time
 	DataPrevistaRecebimentoFim    *time.Time
+	DataPagamentoInicio           *time.Time
+	DataPagamentoFim              *time.Time
 	Confirmado                    *bool
 }
 
@@ -71,6 +73,23 @@ func (r *LancamentoRepository) ObterPorID(ctx context.Context, id int) (model.En
 	return lancamento, nil
 }
 
+func (r *LancamentoRepository) MarcarComoPago(ctx context.Context, id int) (bool, error) {
+	result, err := r.db.ExecContext(ctx, `
+		UPDATE entries
+		SET status = 'paid', paid_at = CURDATE()
+		WHERE id = ? AND status = 'pending'
+	`, id)
+	if err != nil {
+		return false, fmt.Errorf("marcar lancamento como pago: %w", err)
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("verificar baixa do lancamento: %w", err)
+	}
+	return affected > 0, nil
+}
+
 func (r *LancamentoRepository) Listar(ctx context.Context, filtro FiltroLancamento) ([]model.Entry, error) {
 	query := `
 		SELECT id, description, amount, type, due_date, expect_receipt_date,
@@ -103,6 +122,14 @@ func (r *LancamentoRepository) Listar(ctx context.Context, filtro FiltroLancamen
 	if filtro.DataPrevistaRecebimentoFim != nil {
 		query += " AND expect_receipt_date <= ?"
 		args = append(args, filtro.DataPrevistaRecebimentoFim.Format("2006-01-02"))
+	}
+	if filtro.DataPagamentoInicio != nil {
+		query += " AND paid_at >= ?"
+		args = append(args, filtro.DataPagamentoInicio.Format("2006-01-02"))
+	}
+	if filtro.DataPagamentoFim != nil {
+		query += " AND paid_at <= ?"
+		args = append(args, filtro.DataPagamentoFim.Format("2006-01-02"))
 	}
 	if filtro.Confirmado != nil {
 		query += " AND confirmed = ?"

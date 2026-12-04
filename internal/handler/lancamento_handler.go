@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"cashflow-manager/internal/middleware"
 	"cashflow-manager/internal/service"
@@ -21,6 +22,40 @@ func NewLancamentoHandler(service *service.LancamentoService) *LancamentoHandler
 func (h *LancamentoHandler) Registrar(router chi.Router) {
 	router.Get("/lancamentos", h.Listar)
 	router.Post("/lancamentos", h.Criar)
+	router.Patch("/lancamentos/{id}/baixar", h.MarcarComoPago)
+}
+
+// MarcarComoPago godoc
+// @Summary      Marcar despesa como paga ou recebível como recebido
+// @Tags         lancamentos
+// @Produce      json
+// @Param        id path int true "ID do lançamento"
+// @Success      200 {object} LancamentoResponse
+// @Failure      400 {string} string
+// @Failure      404 {string} string
+// @Failure      409 {string} string
+// @Router       /lancamentos/{id}/baixar [patch]
+func (h *LancamentoHandler) MarcarComoPago(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(chi.URLParam(r, "id"))
+	if err != nil || id < 1 {
+		middleware.WriteError(w, http.StatusBadRequest, "invalid_id", "ID do lancamento deve ser um inteiro positivo.")
+		return
+	}
+
+	lancamento, err := h.service.MarcarComoPago(r.Context(), id)
+	if err != nil {
+		switch {
+		case errors.Is(err, service.ErrLancamentoNaoEncontrado):
+			middleware.WriteError(w, http.StatusNotFound, "not_found", err.Error())
+		case errors.Is(err, service.ErrLancamentoJaBaixado):
+			middleware.WriteError(w, http.StatusConflict, "already_paid", err.Error())
+		default:
+			middleware.WriteError(w, http.StatusInternalServerError, "lancamento_error", err.Error())
+		}
+		return
+	}
+
+	writeJSON(w, http.StatusOK, toLancamentoResponse(lancamento))
 }
 
 // Listar godoc
