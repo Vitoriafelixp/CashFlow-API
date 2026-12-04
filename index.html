@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>CashFlow — Gestor de Fluxo de Caixa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="web/assets/css/app.css" rel="stylesheet">
+</head>
+<body class="flex min-h-screen">
+  <aside class="w-60 sidebar-bg text-white flex flex-col justify-between shrink-0">
+    <div>
+      <div class="px-6 py-6 text-xl font-bold tracking-tight">CashFlow</div>
+      <nav class="px-3 space-y-1">
+        <button onclick="navigate('painel')" id="nav-painel" data-page="painel" class="nav-active w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Painel</button>
+        <button onclick="navigate('lancamentos')" id="nav-lancamentos" data-page="lancamentos" class="nav-inactive w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r=".8"/><circle cx="3" cy="12" r=".8"/><circle cx="3" cy="18" r=".8"/></svg> Lançamentos</button>
+        <button onclick="navigate('vencidos')" id="nav-vencidos" data-page="vencidos" class="nav-inactive w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.8 2.4 17.4A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.6L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg> Vencidos</button>
+        <button onclick="navigate('configuracoes')" id="nav-configuracoes" data-page="configuracoes" class="nav-inactive w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17.1-7.1-1.4 1.4M6.3 17.7l-1.4 1.4m14.2 0-1.4-1.4M6.3 6.3 4.9 4.9"/></svg> Configurações</button>
+      </nav>
+    </div>
+  </aside>
+  <main class="flex-1 p-8 overflow-y-auto">
+    <div id="page-content" aria-live="polite"></div>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="web/assets/js/api.js" defer></script>
+  <script src="web/assets/js/app.js" defer></script>
+</body>
+</html>

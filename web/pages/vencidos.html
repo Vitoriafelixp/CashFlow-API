@@ -1,0 +1,37 @@
+<section id="view-vencidos" class="space-y-6">
+      <h1 class="text-2xl font-bold text-slate-900">Vencidos</h1>
+
+      <div id="vencidos-banner" class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm font-medium">
+        ▲ <span id="vencidos-count-text">0 contas vencidas e ainda não quitadas</span>
+      </div>
+
+      <div class="overdue-summary grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="summary-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">A pagar vencidas</p>
+          <p id="total-pagar-vencidas" class="text-2xl font-bold text-red-600 mt-2">R$ 0,00</p>
+        </div>
+        <div class="summary-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">A receber vencidas</p>
+          <p id="total-receber-vencidas" class="text-2xl font-bold text-amber-600 mt-2">R$ 0,00</p>
+        </div>
+      </div>
+
+      <div class="table-card bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3.5">Descrição</th>
+                <th class="px-5 py-3.5">Categoria</th>
+                <th class="px-5 py-3.5">Tipo</th>
+                <th class="px-5 py-3.5">Data</th>
+                <th class="px-5 py-3.5">Valor</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-vencidos" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
